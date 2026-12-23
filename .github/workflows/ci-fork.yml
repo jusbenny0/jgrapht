@@ -1,0 +1,19 @@
+name: fork check
+on:
+  push:
+    branches: ['ci/**']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          java-version: 21
+          distribution: temurin
+      - run: mvn install -DskipTests=true -Dmaven.javadoc.skip=true -B -ntp && mvn verify -B -ntp && mvn javadoc:aggregate -B -ntp && mvn checkstyle:check -P checkstyle -B -ntp
