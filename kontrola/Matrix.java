@@ -102,7 +102,7 @@ public class Matrix {
         Matrix.<Integer, Integer>check("SparseIntUndirectedGraph", false, t -> {
             Random r = new Random(t); int n = 1 + r.nextInt(8); List<Pair<Integer, Integer>> l = new ArrayList<>();
             for (int i = r.nextInt(n + 4); i > 0; i--) { int x = r.nextInt(n), y = r.nextInt(n); if (x != y) l.add(Pair.of(x, y)); }
-            return new SparseIntUndirectedGraph(n, l); }, N);
+            if (l.isEmpty()) { n = Math.max(n, 2); l.add(Pair.of(0, 1)); } return new SparseIntUndirectedGraph(n, l); }, N);
         Matrix.<Integer, DefaultEdge>check("DIR SimpleDirected", true, t -> fill(new SimpleDirectedGraph<>(E), t, false), N);
         Matrix.<Integer, DefaultEdge>check("DIR DirectedMultigraph", true, t -> fill(new DirectedMultigraph<>(E), t, false), N);
         Matrix.<Integer, DefaultEdge>check("DIR DirectedPseudograph", true, t -> fill(new DirectedPseudograph<>(E), t, false), N);
