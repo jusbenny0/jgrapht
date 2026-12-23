@@ -133,13 +133,8 @@ public abstract class GraphMetrics
         if (graph.getType().isUndirected()) {
 
             // Check whether the graph has parallel edges
-            if (graph.getType().isAllowingMultipleEdges())
-                for (E e : graph.edgeSet()) {
-                    V source = graph.getEdgeSource(e);
-                    V target = graph.getEdgeTarget(e);
-                    if (graph.getAllEdges(source, target).size() > 1)
-                        return 2;
-                }
+            if (GraphTests.hasMultipleEdges(graph))
+                return 2;
 
             // Array which keeps track of the search tree structure to prevent revisiting parent
             // nodes
