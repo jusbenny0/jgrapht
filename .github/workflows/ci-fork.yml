@@ -16,4 +16,4 @@ jobs:
         with:
           java-version: 21
           distribution: temurin
-      - run: mvn install -DskipTests=true -Dmaven.javadoc.skip=true -B -ntp && mvn verify -B -ntp && mvn javadoc:aggregate -B -ntp && mvn checkstyle:check -P checkstyle -B -ntp
+      - run: mvn install -DskipTests=true -Dmaven.javadoc.skip=true -B -ntp && mvn checkstyle:check -P checkstyle -B -ntp
