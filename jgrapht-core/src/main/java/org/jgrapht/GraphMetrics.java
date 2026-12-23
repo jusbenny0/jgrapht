@@ -107,6 +107,7 @@ public abstract class GraphMetrics
     public static <V, E> int getGirth(Graph<V, E> graph)
     {
         final int nil = -1;
+        final boolean isAllowingMultipleEdges = graph.getType().isAllowingMultipleEdges();
 
         // Ordered sequence of vertices
         List<V> vertices = new ArrayList<>(graph.vertexSet());
@@ -131,12 +132,6 @@ public abstract class GraphMetrics
         NeighborCache<V, E> neighborIndex = new NeighborCache<>(graph);
 
         if (graph.getType().isUndirected()) {
-
-            // Check whether the graph has parallel edges
-            if (graph.getType().isAllowingMultipleEdges())
-                for (E e : graph.edgeSet())
-                    if (graph.getAllEdges(graph.getEdgeSource(e), graph.getEdgeTarget(e)).size() > 1)
-                        return 2;
 
             // Array which keeps track of the search tree structure to prevent revisiting parent
             // nodes
@@ -165,8 +160,11 @@ public abstract class GraphMetrics
                     for (V v : neighborIndex.neighborsOf(u)) {
                         int indexV = indexMap.get(v);
 
-                        if (parent[indexU] == indexV) // Skip the parent of vertex u
-                            continue;
+                        if (parent[indexU] == indexV) { // Skip the parent of vertex u, unless there
+                                                        // are multiple edges between u and v
+                            if (!isAllowingMultipleEdges || graph.getAllEdges(u, v).size() == 1)
+                                continue;
+                        }
 
                         int depthV = depth[indexV];
                         if (depthV == nil) { // New neighbor discovered
