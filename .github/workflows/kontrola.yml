@@ -1,0 +1,51 @@
+name: kontrola
+on:
+  push:
+    branches: ['ci/girth-kontrola']
+permissions:
+  contents: read
+jobs:
+  matice:
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [base, fix, helper]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with: {java-version: 21, distribution: temurin}
+      - name: varianta
+        run: |
+          F=jgrapht-core/src/main/java/org/jgrapht/GraphMetrics.java
+          [ ${{ matrix.v }} = base ] && git checkout 9c02192f9d634275a937da990280746c52050150 -- $F
+          [ ${{ matrix.v }} = helper ] && python3 kontrola/helper.py $F
+          git diff HEAD --stat
+      - run: mvn install -DskipTests -Dmaven.javadoc.skip=true -B -ntp -q -pl jgrapht-core,jgrapht-opt -am
+      - run: mvn dependency:build-classpath -B -ntp -q -pl jgrapht-opt -Dmdep.outputFile=/tmp/cp
+      - run: java -ea -cp "jgrapht-opt/target/classes:$(cat /tmp/cp)" kontrola/Matrix.java
+      - run: java -Xmx6g -cp "jgrapht-opt/target/classes:$(cat /tmp/cp)" kontrola/Perf.java
+        timeout-minutes: 25
+      - run: mvn test -B -ntp -pl jgrapht-core -am -Dtest=GraphMetricsTest -Dsurefire.failIfNoSpecifiedTests=false
+  plny:
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [base, fix]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with: {java-version: 21, distribution: temurin}
+      - run: git checkout ${{ matrix.v == 'base' && '9c02192f9d634275a937da990280746c52050150' || '07cc5b24aa5069df6bdbcccc51ab898642f8d777' }}
+      - run: mvn install -DskipTests=true -Dmaven.javadoc.skip=true -B -ntp
+      - run: mvn checkstyle:check -P checkstyle -B -ntp
+        if: always()
+      - run: mvn verify -B -ntp
+        if: always()
+      - run: mvn javadoc:aggregate -B -ntp
+        if: always()
